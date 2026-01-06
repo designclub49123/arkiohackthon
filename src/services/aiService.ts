@@ -3,7 +3,6 @@ import { predictiveService, DeliveryPrediction } from './predictiveService';
 import { businessInsightsService } from './businessInsightsService';
 import { visualRecognitionService } from './visualRecognitionService';
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
 const MODEL = "kwaipilot/kat-coder-pro:free";
 
 interface Order {
@@ -269,14 +268,6 @@ async function getRelevantOrderData(userMessage: string): Promise<string> {
 
 export async function getAIResponse(userMessage: string, conversationHistory: any[] = []): Promise<string> {
   try {
-    // Check if API key is available
-    console.log('API Key check:', OPENROUTER_API_KEY ? 'Present' : 'Missing');
-    console.log('API Key length:', OPENROUTER_API_KEY?.length || 0);
-    
-    if (!OPENROUTER_API_KEY) {
-      return "AI service is not properly configured. Please check your environment variables and restart the application.";
-    }
-    
     // Get relevant order data
     const relevantData = await getRelevantOrderData(userMessage);
     
@@ -480,13 +471,11 @@ ${visualRecognitionInfo ? `\n${visualRecognitionInfo}\n` : ''}
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
 
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const response = await fetch("https://kakpnffzjftraxbisobb.supabase.co/functions/v1/ai-proxy", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "ARKIO Order Tracker"
+        "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`
       },
       body: JSON.stringify({
         model: MODEL,
